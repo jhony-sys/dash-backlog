@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard de Producción de Reels - Zenda</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0B1F13; /* darkGreen de Zenda */
+        }
+        details > summary::-webkit-details-marker {
+            display: none;
+        }
+    </style>
+</head>
+<body class="text-slate-100 p-6">
+
+    <div class="max-w-7xl mx-auto">
+        <header class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-8 border-b border-[#1A6B3C]/30 pb-6 gap-4">
+            <div>
+                <h1 class="text-3xl font-black text-[#CBB981] tracking-tight">📊 Dashboard Backlog</h1>
+                <p class="text-slate-300 mt-1">Métricas reales sincronizadas con el flujo.</p>
+            </div>
+            <button onclick="fetchClickUpData()" class="bg-[#1A6B3C] hover:bg-[#1A6B3C]/80 text-white font-semibold py-2.5 px-5 rounded-xl shadow-lg transition-all cursor-pointer border border-[#CBB981]/20">
+                🔄 Refresh
+            </button>
+        </header>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            
+            <div class="bg-[#0B120D] border border-[#1A6B3C]/30 border-l-4 border-l-[#1A6B3C] p-6 rounded-r-2xl rounded-l-md shadow-xl">
+                <h3 class="text-xs font-bold text-slate-200 uppercase tracking-widest">Producción Diaria VS Meta (Últimos 14D)</h3>
+                <div class="flex items-baseline gap-2 mt-3">
+                    <span id="kpi-prod-real" class="text-4xl font-black text-[#B8860B]">0.0</span>
+                    <span class="text-slate-400 text-sm">/ 3 videos</span>
+                </div>
+                <div class="mt-4 w-full bg-slate-700/50 rounded-full h-2">
+                    <div id="bar-meta" class="bg-[#1A6B3C] h-2 rounded-full" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <div class="bg-[#0B120D] border border-[#1A6B3C]/30 border-l-4 border-l-[#1A6B3C] p-6 rounded-r-2xl rounded-l-md shadow-xl flex flex-col justify-between">
+                <div>
+                    <h3 class="text-xs font-bold text-slate-200 uppercase tracking-widest leading-tight">
+                        Días de Contenido Disponible
+                        <span class="text-[10px] font-normal text-slate-500 block normal-case tracking-normal mt-0.5">(Meta: 3 publicados/día)</span>
+                    </h3>
+                    <p id="kpi-dias-dispo" class="text-4xl font-black text-[#CBB981] mt-3">0 días</p>
+                    <p class="text-xs text-slate-400 mt-2">Inventario futuro listo: <span id="kpi-inv-futuro" class="font-bold text-white">0</span> reels</p>
+                </div>
+                <div class="mt-4">
+                    <a href="https://app.clickup.com/9011618797/v/l/5-90117855126-1" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-bold bg-[#1A6B3C]/30 text-white hover:bg-[#1A6B3C] hover:text-white border border-[#1A6B3C]/50 px-3 py-1.5 rounded-lg transition-all uppercase tracking-wider">
+                        Ir a Backlog ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-[#0B120D] border border-[#1A6B3C]/30 border-l-4 border-l-[#1A6B3C] p-6 rounded-r-2xl rounded-l-md shadow-xl flex flex-col justify-between">
+                <div>
+                    <h3 class="text-xs font-bold text-slate-200 uppercase tracking-widest mb-4">Backlog de Crudos</h3>
+
+                    <div class="grid grid-cols-2 gap-2 divide-x divide-slate-700">
+                        <div class="pr-2">
+                            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider leading-tight">Videos Grabados</h3>
+                            <p id="kpi-crudos-drive" class="text-4xl font-black text-white mt-2">0</p>
+                        </div>
+                        <div class="pl-3">
+                            <h3 class="text-xs font-bold text-slate-300 uppercase tracking-wider leading-tight">
+                                Días de edición cubiertos
+                                <span class="text-[10px] font-normal text-slate-500 block normal-case tracking-normal mt-0.5">(Meta: 3 publicados/día)</span>
+                            </h3>
+                            <p id="kpi-dias-edicion-drive" class="text-3xl font-black text-[#B8860B] mt-2">0.0</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="mt-4 border-t border-slate-700/50 pt-3">
+                    <a href="https://app.clickup.com/9011618797/v/l/li/901113772754" target="_blank" class="inline-flex items-center gap-1 text-[11px] font-bold bg-[#1A6B3C]/30 text-white hover:bg-[#1A6B3C] hover:text-white border border-[#1A6B3C]/50 px-3 py-1.5 rounded-lg transition-all uppercase tracking-wider">
+                        Ver Lista ↗
+                    </a>
+                </div>
+            </div>
+
+            <div class="bg-[#0B120D] border border-[#1A6B3C]/30 border-l-4 border-l-[#1A6B3C] p-6 rounded-r-2xl rounded-l-md shadow-xl">
+                <h3 class="text-xs font-bold text-slate-200 uppercase tracking-widest">Tasa de Aprobación Ori (30d)</h3>
+                <p id="kpi-tasa-aprob" class="text-4xl font-black text-[#B8860B] mt-3">0%</p>
+                <p class="text-xs text-slate-400 mt-2">Basado en aprobados vs revisiones totales mensuales</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+            <div class="bg-[#1A6B3C]/10 border border-[#1A6B3C]/30 p-6 rounded-2xl shadow-xl">
+                <h3 class="text-lg font-bold text-white mb-4">Estado Actual de Production</h3>
+                <div class="grid grid-cols-3 gap-4 mb-6">
+                    <div class="bg-[#0B1F13] p-4 rounded-xl text-center border border-[#1A6B3C]/20">
+                        <span class="text-xs text-slate-300 block font-medium">En Edición / Ajustes</span>
+                        <span id="wip-edicion" class="text-2xl font-bold text-[#CBB981] block mt-1">0</span>
+                    </div>
+                    <div class="bg-[#0B1F13] p-4 rounded-xl text-center border border-[#1A6B3C]/20">
+                        <span class="text-xs text-slate-300 block font-medium">En Revisión Ori</span>
+                        <span id="wip-revision" class="text-2xl font-bold text-[#B8860B] block mt-1">0</span>
+                    </div>
+                    <div class="bg-[#0B1F13] p-4 rounded-xl text-center border border-[#1A6B3C]/20">
+                        <span class="text-xs text-slate-300 block font-medium">Aprobado Sin Fecha</span>
+                        <span id="wip-sinfecha" class="text-2xl font-bold text-[#C0392B] block mt-1">0</span>
+                    </div>
+                </div>
+                <div class="relative h-56 bg-[#0B120D] border border-[#1A6B3C]/30 p-3 rounded-xl">
+                    <canvas id="chartWIP"></canvas>
+                </div>
+            </div>
+
+            <div class="bg-gradient-to-br from-[#0B1F13] to-[#1A6B3C]/20 border border-[#CBB981]/20 p-6 rounded-2xl shadow-xl flex flex-col justify-between">
+                <div>
+                    <h3 class="text-lg font-bold text-[#CBB981] mb-2">Proyecciones & Calculadora Variable</h3>
+                    <p class="text-xs text-slate-300 mb-6">Ajusta los escenarios de publicación diaria para recalcular las necesidades de producción basándose en la tasa de aprobación real de Ori.</p>
+                    
+                    <div class="bg-[#0B1F13] p-4 rounded-xl border border-[#1A6B3C]/30 mb-6">
+                        <label class="block text-xs font-bold text-[#CBB981] uppercase tracking-wider mb-2">
+                            Si quisiéramos publicar por día:
+                        </label>
+                        <div class="flex items-center gap-3">
+                            <input type="number" id="input-meta-var" value="3" min="1" max="50" oninput="calcularProyeccionesVariables()"
+                                class="bg-[#1A6B3C]/20 border border-[#CBB981]/40 rounded-lg px-3 py-2 w-24 text-center font-bold text-lg text-white focus:outline-none focus:border-[#CBB981]">
+                            <span class="text-sm font-medium text-slate-300">reels diarios.</span>
+                        </div>
+                    </div>
+                </div>
+
+               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-[#0B1F13] p-4 rounded-xl border border-[#1A6B3C]/30">
+                        <span class="text-sm font-medium text-slate-300 block">¿Para cuántos días nos alcanza con lo ya aprobado?:</span>
+                        <span id="calc-dias-cubiertos" class="text-3xl font-extrabold text-[#1A6B3C] block mt-1">0 días</span>
+                    </div>
+                    <div class="bg-[#0B1F13] p-4 rounded-xl border border-[#1A6B3C]/30">
+                        <span class="text-sm font-medium text-slate-300 block">Tendríamos que producir:</span>
+                        <span id="calc-reels-necesarios" class="text-3xl font-extrabold text-[#B8860B] block mt-1">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="bg-gradient-to-r from-[#0B1F13] to-[#1A6B3C]/10 border border-[#1A6B3C]/40 p-6 rounded-2xl shadow-xl mb-8">
+            <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center mb-6 border-b border-[#1A6B3C]/30 pb-4">
+                <h3 class="text-xl font-bold text-white flex items-center gap-2">
+                    👥 Detalle Operativo por Editor
+                </h3>
+                <span class="text-xs text-[#CBB981] bg-[#1A6B3C]/30 px-3 py-1.5 rounded-lg mt-2 sm:mt-0 border border-[#CBB981]/20">
+                    💡 Clic en un editor para desplegar sus tareas ordenadas
+                </span>
+            </div>
+            <div id="lista-editores-wip" class="flex flex-col gap-3">
+                <p class="text-slate-400 text-sm">Cargando tareas en proceso...</p>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const CLICKUP_TOKEN = 'pk_87381854_15U414H1O0TY7TMZI7YMTDK6AN41VMLD'; 
+        const LIST_IDS = ['901113657974', '901113669334', '901113851815']; 
+        const CRUDOS_LIST_ID = '901113772754';
+
+        let totalInventarioListoFuturo = 0;
+        let tasaAprobacionReal = 0.60; 
+        let totalCrudos = 0; 
+        let chartWipInstance = null;
+
+        function mostrarErrorEnPantalla(mensaje) {
+            const header = document.querySelector('header');
+            if (document.getElementById('caja-error')) return; 
+            const errorDiv = document.createElement('div');
+            errorDiv.id = 'caja-error';
+            errorDiv.className = 'bg-[#C0392B] text-white p-4 rounded-xl mt-4 font-bold shadow-lg border border-[#FDF5F5]';
+            errorDiv.innerHTML = '🚨 <b>ERROR DETECTADO:</b><br>' + mensaje;
+            header.after(errorDiv);
+        }
+
+        function limpiarTexto(texto) {
+            if (!texto) return '';
+            return String(texto).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim();
+        }
+
+        function obtenerPesoPipeline(estado) {
+            const e = limpiarTexto(estado);
+            if (e === 'crudo subido') return 1;
+            if (e === 'asignado a editor') return 2;
+            if (e.includes('edicion')) return 3;
+            if (e === 'en revision ori') return 4;
+            if (e === 'ajustes editor') return 5;
+            if (e.includes('revision ori correccio')) return 6;
+            if (e === 'aprobado por ori') return 7;
+            if (e === 'elaboracion copy') return 8; // Nuevo estado ordenado en cascada
+            return 99;
+        }
+
+        // FIX #1: trae TODAS las páginas de una lista, sin tope fijo de 300 tareas.
+        // Sigue pidiendo páginas hasta que ClickUp diga last_page:true, con un
+        // tope de seguridad de 30 páginas (3000 tareas) para evitar un loop infinito
+        // si la API responde algo inesperado.
+        async function obtenerTodasLasTareasDeLista(listId) {
+            let tareasDeLista = [];
+            let page = 0;
+            let esUltimaPagina = false;
+            const TOPE_SEGURIDAD_PAGINAS = 30;
+
+            while (!esUltimaPagina && page < TOPE_SEGURIDAD_PAGINAS) {
+                const url = `https://api.clickup.com/api/v2/list/${listId}/task?page=${page}&limit=100&include_subtasks=true&archived=false&order_by=updated&reverse=true`;
+                const res = await fetch(url, { method: 'GET', headers: { 'Authorization': CLICKUP_TOKEN, 'Content-Type': 'application/json' } });
+
+                if (!res.ok) {
+                    console.error(`Lista ${listId}, página ${page}: la API respondió ${res.status}`);
+                    break;
+                }
+
+                const data = await res.json();
+                if (data && Array.isArray(data.tasks)) {
+                    tareasDeLista = tareasDeLista.concat(data.tasks);
+                    esUltimaPagina = data.last_page === true || data.tasks.length < 100;
+                } else {
+                    esUltimaPagina = true;
+                }
+                page++;
+            }
+            return tareasDeLista;
+        }
+
+        async function fetchClickUpData() {
+            const cajaVieja = document.getElementById('caja-error');
+            if(cajaVieja) cajaVieja.remove();
+
+            fetchCrudosCount();
+
+            let todasLasTareas = [];
+
+            try {
+                const promesas = LIST_IDS.map(listId => obtenerTodasLasTareasDeLista(listId));
+                const resultadosPorLista = await Promise.all(promesas);
+                resultadosPorLista.forEach(tareas => { todasLasTareas = todasLasTareas.concat(tareas); });
+
+                const tareasUnicas = Array.from(new Map(todasLasTareas.map(t => [t.id, t])).values());
+
+                if (tareasUnicas.length === 0) {
+                    mostrarErrorEnPantalla("Conexión exitosa, pero las listas están vacías.");
+                    return;
+                }
+                procesarMetricasCaptura(tareasUnicas);
+            } catch (error) {
+                mostrarErrorEnPantalla("Error de red o de ClickUp: " + error.message);
+            }
+        }
+
+        // FIX #4: ahora, si falla la lectura de crudos, además de poner "---"
+        // en la tarjeta, se muestra el banner rojo de error (antes fallaba en
+        // silencio y solo se notaba mirando esa tarjeta con atención).
+        async function fetchCrudosCount() {
+            try {
+                const url = `https://api.clickup.com/api/v2/list/${CRUDOS_LIST_ID}/task?page=0&limit=100&archived=false`;
+                const response = await fetch(url, { 
+                    method: 'GET', 
+                    headers: { 'Authorization': CLICKUP_TOKEN, 'Content-Type': 'application/json' } 
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    totalCrudos = data.tasks ? data.tasks.length : 0;
+                    document.getElementById('kpi-crudos-drive').innerText = totalCrudos;
+                    actualizarDiasEdicionCrudos(); 
+                } else {
+                    document.getElementById('kpi-crudos-drive').innerText = "---";
+                    mostrarErrorEnPantalla(`No se pudo leer la lista de Crudos (código ${response.status}). Revisa el token o el ID de esa lista.`);
+                }
+            } catch (e) {
+                console.error("Error leyendo lista de crudos: ", e);
+                document.getElementById('kpi-crudos-drive').innerText = "---";
+                mostrarErrorEnPantalla("Error de red leyendo la lista de Crudos: " + e.message);
+            }
+        }
+
+        function actualizarDiasEdicionCrudos() {
+            const metaPublicacionFija = 3;
+            if (tasaAprobacionReal > 0) {
+                const velocidadEdicionNecesaria = metaPublicacionFija / tasaAprobacionReal;
+                const diasEdicionCubiertos = totalCrudos / velocidadEdicionNecesaria;
+                document.getElementById('kpi-dias-edicion-drive').innerText = `${diasEdicionCubiertos.toFixed(1)} días`;
+            } else {
+                document.getElementById('kpi-dias-edicion-drive').innerText = "0.0 días";
+            }
+        }
+
+        function procesarMetricasCaptura(tasks) {
+            try {
+                const hoy = new Date();
+                const hace14Dias = new Date(hoy); hace14Dias.setDate(hoy.getDate() - 14);
+                const hace30Dias = new Date(hoy); hace30Dias.setDate(hoy.getDate() - 30);
+
+                let cCrudoSubido = 0, cAsignadoEditor = 0, cEnEdicion = 0, cEnRevisionOri = 0;
+                let cAjustesEditor = 0, cRevisionOriCorrecciones = 0, cAprobadoSinFecha = 0, cCompletado = 0;
+                
+                let reelsAprobados14Dias = 0, inventarioListoFuturo = 0, aprobados30Dias = 0;
+                let totalRevisionesAcumuladas = 0;
+
+                let wipPorEditor = {};
+                const OFFSET_HORAS = 5 * 60 * 60 * 1000; 
+
+                tasks.forEach(task => {
+                  try {
+                    // FIX #2: antes, task.status.status sin protección podía romper
+                    // TODO el procesamiento si una sola tarea llegaba sin ese campo.
+                    const statusNormalizado = limpiarTexto(task.status?.status);
+                    if (!statusNormalizado) return; // se omite esta tarea, no rompe el resto
+                    const estadoOriginal = task.status?.status || 'Sin estado';
+                    const fechaActualizacion = new Date(parseInt(task.date_updated));
+
+                    const fieldRevisiones = task.custom_fields?.find(f => limpiarTexto(f.name).includes('revisiones'));
+                    if (fieldRevisiones && fieldRevisiones.value != null && fechaActualizacion >= hace30Dias) {
+                        totalRevisionesAcumuladas += parseInt(fieldRevisiones.value) || 0;
+                    }
+
+                    const fieldAprobacion = task.custom_fields?.find(f => limpiarTexto(f.name).includes('aprobacion ori'));
+                    let fechaAprobacionOri = null;
+                    if (fieldAprobacion && fieldAprobacion.value) {
+                        fechaAprobacionOri = new Date(parseInt(fieldAprobacion.value) + OFFSET_HORAS);
+                    }
+
+                    const fieldReelPublicado = task.custom_fields?.find(f => limpiarTexto(f.name).includes('reel publicado'));
+                    let reelPublicadoEsNo = false; 
+                    if (fieldReelPublicado && fieldReelPublicado.value !== undefined && fieldReelPublicado.value !== null && fieldReelPublicado.value !== '') {
+                        const options = fieldReelPublicado.type_config?.options || [];
+                        const val = fieldReelPublicado.value;
+                        const valores = Array.isArray(val) ? val : [val];
+                        valores.forEach(v => {
+                            const valStr = String(v).trim().toLowerCase();
+                            if (valStr === 'no') { reelPublicadoEsNo = true; } 
+                            else {
+                                const opcion = options.find(o => String(o.orderindex) === valStr || String(o.id) === valStr);
+                                if (opcion && limpiarTexto(opcion.name) === 'no') { reelPublicadoEsNo = true; }
+                            }
+                        });
+                    }
+
+                    let nombreEditor = 'Sin Asignar / Equipo';
+                    const fieldEditorAsignado = task.custom_fields?.find(f => limpiarTexto(f.name).includes('editor asignado'));
+                    
+                    if (fieldEditorAsignado && fieldEditorAsignado.value != null && fieldEditorAsignado.value !== '') {
+                        const opcionesEditor = fieldEditorAsignado.type_config?.options || [];
+                        const valEd = fieldEditorAsignado.value;
+                        const valoresEd = Array.isArray(valEd) ? valEd : [valEd];
+                        let nombresEncontrados = [];
+                        
+                        valoresEd.forEach(v => {
+                            if (v && v.username) {
+                                nombresEncontrados.push(v.username);
+                            } else {
+                                const opcionEd = opcionesEditor.find(o => String(o.id) === String(v) || String(o.orderindex) === String(v));
+                                if (opcionEd && opcionEd.name) {
+                                    nombresEncontrados.push(opcionEd.name);
+                                } else if (typeof v === 'string') {
+                                    nombresEncontrados.push(v);
+                                }
+                            }
+                        });
+                        if (nombresEncontrados.length > 0) nombreEditor = nombresEncontrados.join(', ');
+                    }
+
+                    let asignarAlDesglose = false;
+                    let colorBadge = "bg-slate-600 text-white";
+
+                    if (statusNormalizado === 'crudo subido') { 
+                        cCrudoSubido++; asignarAlDesglose = true; colorBadge = "bg-slate-500 text-white"; 
+                    }
+                    else if (statusNormalizado === 'asignado a editor') { 
+                        cAsignadoEditor++; asignarAlDesglose = true; colorBadge = "bg-[#CBB981] text-[#0A0A0A]"; 
+                    }
+                    else if (statusNormalizado.includes('edicion')) { 
+                        cEnEdicion++; asignarAlDesglose = true; colorBadge = "bg-[#B8860B] text-white"; 
+                    }
+                    else if (statusNormalizado === 'en revision ori') { 
+                        cEnRevisionOri++; asignarAlDesglose = true; colorBadge = "bg-blue-600 text-white"; 
+                    }
+                    else if (statusNormalizado === 'ajustes editor') { 
+                        cAjustesEditor++; asignarAlDesglose = true; colorBadge = "bg-[#C0392B] text-white"; 
+                    }
+                    else if (statusNormalizado.includes('revision ori correccio')) { 
+                        cRevisionOriCorrecciones++; asignarAlDesglose = true; colorBadge = "bg-[#C0392B] text-white"; 
+                    }
+                    // Agregado el nuevo estado al desglose operativo y gráfico
+                    else if (statusNormalizado === 'aprobado por ori' || statusNormalizado === 'elaboracion copy') { 
+                        if (!reelPublicadoEsNo) {
+                            cAprobadoSinFecha++; 
+                            asignarAlDesglose = true; 
+                            colorBadge = "bg-[#1A6B3C] text-white"; 
+                        }
+                    }
+
+                    if (asignarAlDesglose) {
+                        if (!wipPorEditor[nombreEditor]) wipPorEditor[nombreEditor] = [];
+                        wipPorEditor[nombreEditor].push({
+                            nombre: task.name,
+                            estado: estadoOriginal,
+                            url: task.url,
+                            color: colorBadge
+                        });
+                    }
+
+                    // 🎯 NUEVO ESTADO AGREGADO A LOS 3 CASOS SOLICITADOS
+                    const esAprobadoOCompletado = (statusNormalizado === 'aprobado por ori' || statusNormalizado === 'elaboracion copy' || statusNormalizado.includes('programado') || statusNormalizado.includes('publicado'));
+                    if (esAprobadoOCompletado && fechaAprobacionOri && fechaAprobacionOri >= hace14Dias && fechaAprobacionOri <= hoy) {
+                        reelsAprobados14Dias++;
+                    }
+                    if (esAprobadoOCompletado && reelPublicadoEsNo) {
+                        inventarioListoFuturo++;
+                    }
+                    if (esAprobadoOCompletado && fechaAprobacionOri && fechaAprobacionOri >= hace30Dias && fechaAprobacionOri <= hoy) {
+                        aprobados30Dias++;
+                    }
+                  } catch (errorTarea) {
+                    // FIX #2: se omite solo esta tarea y se sigue con las demás,
+                    // en vez de romper todo el dashboard por un solo registro raro.
+                    console.error('Tarea omitida por datos inesperados (id ' + (task && task.id) + '):', errorTarea);
+                  }
+                });
+
+                const contenedorEditores = document.getElementById('lista-editores-wip');
+                contenedorEditores.innerHTML = ''; 
+
+                if (Object.keys(wipPorEditor).length === 0) {
+                    contenedorEditores.innerHTML = '<p class="text-slate-400 text-sm italic p-4">No hay tareas atascadas en este momento. ¡Todo limpio! ✨</p>';
+                } else {
+                    for (const [editor, tareas] of Object.entries(wipPorEditor)) {
+                        tareas.sort((a, b) => obtenerPesoPipeline(a.estado) - obtenerPesoPipeline(b.estado));
+
+                        let htmlTareas = tareas.map(t => `
+                            <a href="${t.url}" target="_blank" class="flex flex-col sm:flex-row sm:items-center justify-between bg-[#0B1F13] p-3 rounded-lg border border-[#1A6B3C]/20 hover:border-[#CBB981] transition-all cursor-pointer shadow-sm hover:shadow-md mb-2 group/item">
+                                <div class="flex items-center gap-3">
+                                    <span class="text-[10px] font-bold px-2 py-1 rounded ${t.color} uppercase tracking-wider w-36 text-center flex-shrink-0">${t.estado}</span>
+                                    <p class="text-sm text-slate-200 line-clamp-1">${t.nombre}</p>
+                                </div>
+                                <span class="text-[#CBB981] opacity-0 group-hover/item:opacity-100 transition-opacity mt-2 sm:mt-0 text-xs flex items-center gap-1 font-semibold">Abrir Tarea <span class="text-lg">↗</span></span>
+                            </a>
+                        `).join('');
+
+                        contenedorEditores.innerHTML += `
+                            <details class="bg-gradient-to-r from-[#1A6B3C]/20 to-[#0B1F13] rounded-xl border border-[#1A6B3C]/30 overflow-hidden group">
+                                <summary class="list-none cursor-pointer p-4 flex items-center justify-between outline-none hover:bg-[#1A6B3C]/30 transition-colors select-none">
+                                    <div class="flex items-center gap-4">
+                                        <div class="w-10 h-10 rounded-full bg-[#CBB981] flex items-center justify-center text-[#0B1F13] font-bold text-lg shadow-inner uppercase">
+                                            ${editor.charAt(0)}
+                                        </div>
+                                        <div>
+                                            <span class="text-lg font-bold text-white block">${editor}</span>
+                                            <span class="text-xs font-normal text-[#CBB981]">${tareas.length} videos en proceso</span>
+                                        </div>
+                                    </div>
+                                    <div class="flex items-center gap-2 text-[#CBB981]">
+                                        <span class="transform group-open:rotate-180 transition-transform duration-300 text-2xl">▾</span>
+                                    </div>
+                                </summary>
+                                <div class="p-4 pt-0 border-t border-[#1A6B3C]/20 bg-black/10 mt-2">
+                                    ${htmlTareas}
+                                </div>
+                            </details>
+                        `;
+                    }
+                }
+
+                totalInventarioListoFuturo = inventarioListoFuturo;
+                let revisionesTotales = aprobados30Dias + totalRevisionesAcumuladas;
+                
+                if (revisionesTotales > 0) { tasaAprobacionReal = aprobados30Dias / revisionesTotales; } 
+                else if (aprobados30Dias > 0 && totalRevisionesAcumuladas === 0) { tasaAprobacionReal = 1.0; } 
+                else { tasaAprobacionReal = 0.60; }
+                
+                const prodDiariaReal = (reelsAprobados14Dias / 14).toFixed(1);
+                document.getElementById('kpi-prod-real').innerText = prodDiariaReal;
+                const porcMeta = Math.min((prodDiariaReal / 3) * 100, 100);
+                document.getElementById('bar-meta').style.width = `${porcMeta}%`;
+
+                document.getElementById('kpi-inv-futuro').innerText = inventarioListoFuturo;
+                const diasDisponiblesFijo = (inventarioListoFuturo / 3).toFixed(1);
+                document.getElementById('kpi-dias-dispo').innerText = `${diasDisponiblesFijo} días`;
+
+                document.getElementById('kpi-tasa-aprob').innerText = `${(tasaAprobacionReal * 100).toFixed(0)}%`;
+
+                document.getElementById('wip-edicion').innerText = cAsignadoEditor + cEnEdicion + cAjustesEditor;
+                document.getElementById('wip-revision').innerText = cEnRevisionOri + cRevisionOriCorrecciones;
+                document.getElementById('wip-sinfecha').innerText = cAprobadoSinFecha;
+
+                renderPipelineChart(cCrudoSubido, cAsignadoEditor, cEnEdicion, cEnRevisionOri, cAjustesEditor, cRevisionOriCorrecciones, cAprobadoSinFecha);
+                calcularProyeccionesVariables();
+                actualizarDiasEdicionCrudos(); 
+
+            } catch (error) {
+                mostrarErrorEnPantalla("Procesando datos: " + error.message);
+            }
+        }
+
+        function calcularProyeccionesVariables() {
+            const metaVariable = parseFloat(document.getElementById('input-meta-var').value) || 3;
+            const diasCubiertos = totalInventarioListoFuturo / metaVariable;
+            document.getElementById('calc-dias-cubiertos').innerText = `${diasCubiertos.toFixed(1)} días`;
+
+            if (tasaAprobacionReal > 0) {
+                const necesariosEdicion = (metaVariable / tasaAprobacionReal).toFixed(1);
+                document.getElementById('calc-reels-necesarios').innerText = `${necesariosEdicion} /día`;
+            } else {
+                document.getElementById('calc-reels-necesarios').innerText = "---";
+            }
+        }
+
+        function renderPipelineChart(crudo, asignado, edicion, revOri, ajustes, revCorrec, aprobSinFecha) {
+            if (chartWipInstance) chartWipInstance.destroy();
+            const ctx = document.getElementById('chartWIP').getContext('2d');
+            
+            chartWipInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Crudo Subido', 'Asignado', 'En Edición', 'En Rev. Ori', 'Ajustes Ed.', 'Ori Correc.', 'Aprob. sin Fec.'],
+                    datasets: [{
+                        data: [crudo, asignado, edicion, revOri, ajustes, revCorrec, aprobSinFecha],
+                        backgroundColor: ['#1A6B3C', '#CBB981', '#B8860B', '#1A6B3C', '#C0392B', '#B8860B', '#1A6B3C'],
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true, maintainAspectRatio: false,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255, 255, 255, 0.05)' }, ticks: { color: '#94a3b8', stepSize: 1 } },
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10, family: 'Poppins' } } }
+                    }
+                }
+            });
+        }
+
+        window.onload = fetchClickUpData;
+    </script>
+</body>
+</html>
